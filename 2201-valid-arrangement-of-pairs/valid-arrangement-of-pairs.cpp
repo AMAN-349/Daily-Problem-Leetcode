@@ -1,57 +1,51 @@
 class Solution {
 public:
-    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
-        unordered_map<int, deque<int>> adjacencyMatrix;
-        unordered_map<int, int> inDegree, outDegree;
+    void dfs(int node, unordered_map<int, vector<int>>& adj,
+             unordered_map<int, int>& idx, vector<int>& ans)
+    {
+        while(idx[node] < adj[node].size())
+        {
+            int temp = adj[node][idx[node]++];
+            dfs(temp, adj, idx, ans);
+        }
+        ans.push_back(node);
+    }
 
-        // Build the adjacency list and track in-degrees and out-degrees
-        for (const auto& pair : pairs) {
-            int start = pair[0], end = pair[1];
-            adjacencyMatrix[start].push_back(end);
-            outDegree[start]++;
-            inDegree[end]++;
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        unordered_map<int, vector<int>> adj;
+        unordered_map<int,int> indegree, outdegree;
+
+        for(auto &i : pairs) {
+            int u = i[0], v = i[1];
+            adj[u].push_back(v);
+            outdegree[u]++;
+            indegree[v]++;
         }
 
-        vector<int> result;
+        int start = pairs[0][0];
 
-        // Helper lambda function for DFS traversal,
-        // you can make a seperate private function also
-        function<void(int)> visit = [&](int node) {
-            while (!adjacencyMatrix[node].empty()) {
-                int nextNode = adjacencyMatrix[node].front();
-                adjacencyMatrix[node].pop_front();
-                visit(nextNode);
-            }
-            result.push_back(node);
-        };
-
-        // Find the start node (outDegree == 1 + inDegree )
-        int startNode = -1;
-        for (const auto& entry : outDegree) {
-            int node = entry.first;
-            if (outDegree[node] == inDegree[node] + 1) {
-                startNode = node;
+        for(auto &it : outdegree) {
+            int node = it.first;
+            if(outdegree[node] == indegree[node] + 1) {
+                start = node;
                 break;
             }
         }
 
-        // If no such node exists, start from the first pair's first element
-        if (startNode == -1) {
-            startNode = pairs[0][0];
-        }
+        vector<int> ans;
+        ans.reserve(pairs.size() + 1);
 
-        // Start DFS traversal
-        visit(startNode);
+        unordered_map<int,int> idx;
+        dfs(start, adj, idx, ans);
 
-        // Reverse the result since DFS gives us the path in reverse
-        reverse(result.begin(), result.end());
+        reverse(ans.begin(), ans.end());
 
-        // Construct the result pairs
-        vector<vector<int>> pairedResult;
-        for (int i = 1; i < result.size(); ++i) {
-            pairedResult.push_back({result[i - 1], result[i]});
-        }
+        vector<vector<int>> res;
+        res.reserve(pairs.size());
 
-        return pairedResult;
+        for(int i = 0; i + 1 < ans.size(); i++)
+            res.push_back({ans[i], ans[i+1]});
+
+        return res;
     }
 };
