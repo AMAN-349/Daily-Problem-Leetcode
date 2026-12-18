@@ -3,7 +3,6 @@ public:
     vector<int> sz, heavy, par, depth, head, pos, base, ftree;
     int idx = 1;
 
-    // Fenwick tree: XOR update
     void add(int i, int val, int n) {
         while (i <= n) {
             ftree[i] ^= val;
@@ -11,7 +10,6 @@ public:
         }
     }
 
-    // Prefix XOR
     int query(int i) {
         int ans = 0;
         while (i > 0) {
@@ -21,7 +19,6 @@ public:
         return ans;
     }
 
-    // XOR of range [l, r]
     int rangeQuery(int l, int r) {
         return query(r) ^ query(l - 1);
     }
@@ -53,7 +50,6 @@ public:
         head[node] = chain;
         pos[node] = idx;
 
-        // Represent the character as a bit mask
         base[idx] = (1 << (s[node] - 'a'));
         idx++;
 
@@ -69,7 +65,6 @@ public:
         }
     }
 
-    // XOR mask of the path from a to b
     int pathQuery(int a, int b, int n) {
         int mask = 0;
 
